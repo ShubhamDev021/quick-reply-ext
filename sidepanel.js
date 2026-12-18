@@ -3,15 +3,30 @@ const inputEl = document.getElementById("inputText");
 const toneEl = document.getElementById("tone");
 const outputEl = document.getElementById("output");
 
-// Load saved key and any right-clicked selection
+// Load saved API key and any text selected before the sidebar opened
 chrome.storage.local.get(["geminiKey", "lastText", "lastMode"], (res) => {
   if (res.geminiKey) apiKeyEl.value = res.geminiKey;
   if (res.lastText) {
-    inputEl.value = res.lastText;
-    chrome.storage.local.remove(["lastText", "lastMode"]);
-    if (res.lastMode && res.geminiKey) runAI(res.lastMode);
+    handleIncomingSelection(res.lastText, res.lastMode);
   }
 });
+
+// Listen for right-click selections while the sidebar is already open
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.lastText && changes.lastText.newValue) {
+    chrome.storage.local.get(["lastMode"], (res) => {
+      handleIncomingSelection(changes.lastText.newValue, res.lastMode);
+    });
+  }
+});
+
+function handleIncomingSelection(text, mode) {
+  inputEl.value = text;
+  chrome.storage.local.remove(["lastText", "lastMode"]);
+  if (mode && apiKeyEl.value.trim()) {
+    runAI(mode);
+  }
+}
 
 document.getElementById("saveKey").addEventListener("click", () => {
   chrome.storage.local.set({ geminiKey: apiKeyEl.value.trim() }, () => {
@@ -30,8 +45,14 @@ async function runAI(mode) {
   const text = inputEl.value.trim();
   const tone = toneEl.value;
 
-  if (!key) { outputEl.value = "Please add your Gemini API key in Settings first."; return; }
-  if (!text) { outputEl.value = "Please enter or select some text."; return; }
+  if (!key) {
+    outputEl.value = "Please add your Gemini API key in Settings first.";
+    return;
+  }
+  if (!text) {
+    outputEl.value = "Please enter or select some text.";
+    return;
+  }
 
   const prompt = mode === "rephrase"
     ? `Rephrase the following text to be ${tone}. Keep the core meaning intact and return only the rephrased text:\n\n${text}`

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #222;
+      background: #ffffff;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 14px;
+      gap: 10px;
+    }
+    h3 { margin: 0; font-size: 16px; }
+    details {
+      font-size: 12px;
+      color: #555;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    summary { cursor: pointer; font-weight: 600; }
+    details input {
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 6px;
+      padding: 7px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    label { font-size: 12px; font-weight: 600; color: #444; }
+    textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 100px;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      resize: none;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .row { display: flex; gap: 8px; }
+    button {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    #saveKey { width: 100%; background: #374151; color: #fff; }
+    #btnRephrase { background: #2563eb; color: #fff; }
+    #btnReply { background: #0f766e; color: #fff; }
+    #btnCopy { background: #e5e7eb; color: #111; width: 100%; flex: none; }
+    #output { background: #f9fafb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h3>Quick Rephrase and Reply</h3>
+
+    <details>
+      <summary>API Key Settings</summary>
+      <input type="password" id="apiKey" placeholder="Paste Gemini API Key">
+      <button id="saveKey">Save Key</button>
+    </details>
+
+    <label for="inputText">Input Text</label>
+    <textarea id="inputText" placeholder="Paste text or highlight text on page & right-click..."></textarea>
+
+    <label for="tone">Tone</label>
+    <select id="tone">
+      <option value="professional and concise">Professional & Concise</option>
+      <option value="friendly and warm">Friendly & Warm</option>
+      <option value="assertive and clear">Assertive & Clear</option>
+      <option value="apologetic and reassuring">Apologetic & Reassuring</option>
+    </select>
+
+    <div class="row">
+      <button id="btnRephrase">Rephrase</button>
+      <button id="btnReply">Draft Reply</button>
+    </div>
+
+    <label for="output">Result</label>
+    <textarea id="output" placeholder="Result will appear here..." readonly></textarea>
+    <button id="btnCopy">Copy Output</button>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
