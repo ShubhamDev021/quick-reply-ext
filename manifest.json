@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Quick Rephrase & Client Reply",
+  "version": "1.0",
+  "description": "Rephrase drafts or generate client replies right from your browser.",
+  "permissions": ["contextMenus", "storage", "activeTab"],
+  "host_permissions": ["https://generativelanguage.googleapis.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
