@@ -2,10 +2,38 @@ const apiKeyEl = document.getElementById("apiKey");
 const inputEl = document.getElementById("inputText");
 const toneEl = document.getElementById("tone");
 const outputEl = document.getElementById("output");
+const settingsPanel = document.getElementById("settingsPanel");
+const toggleSettingsBtn = document.getElementById("toggleSettings");
+const keyStatusEl = document.getElementById("keyStatus");
+const btnRephrase = document.getElementById("btnRephrase");
+const btnReply = document.getElementById("btnReply");
+const btnCopy = document.getElementById("btnCopy");
+
+function updateKeyStatus(hasKey) {
+  if (hasKey) {
+    keyStatusEl.textContent = "Saved";
+    keyStatusEl.className = "key-status ok";
+  } else {
+    keyStatusEl.textContent = "Not set";
+    keyStatusEl.className = "key-status missing";
+  }
+}
+
+toggleSettingsBtn.addEventListener("click", () => {
+  const isOpen = settingsPanel.classList.toggle("open");
+  toggleSettingsBtn.classList.toggle("active", isOpen);
+});
 
 // Load saved API key and any text selected before the sidebar opened
 chrome.storage.local.get(["geminiKey", "lastText", "lastMode"], (res) => {
-  if (res.geminiKey) apiKeyEl.value = res.geminiKey;
+  if (res.geminiKey) {
+    apiKeyEl.value = res.geminiKey;
+    updateKeyStatus(true);
+  } else {
+    updateKeyStatus(false);
+    settingsPanel.classList.add("open");
+    toggleSettingsBtn.classList.add("active");
+  }
   if (res.lastText) {
     handleIncomingSelection(res.lastText, res.lastMode);
   }
@@ -29,15 +57,47 @@ function handleIncomingSelection(text, mode) {
 }
 
 document.getElementById("saveKey").addEventListener("click", () => {
-  chrome.storage.local.set({ geminiKey: apiKeyEl.value.trim() }, () => {
-    alert("API key saved!");
+  const val = apiKeyEl.value.trim();
+  chrome.storage.local.set({ geminiKey: val }, () => {
+    updateKeyStatus(Boolean(val));
+    if (val) {
+      settingsPanel.classList.remove("open");
+      toggleSettingsBtn.classList.remove("active");
+    }
   });
 });
 
-document.getElementById("btnRephrase").addEventListener("click", () => runAI("rephrase"));
-document.getElementById("btnReply").addEventListener("click", () => runAI("reply"));
-document.getElementById("btnCopy").addEventListener("click", () => {
-  navigator.clipboard.writeText(outputEl.value);
+document.getElementById("btnPaste").addEventListener("click", async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text) inputEl.value = text;
+  } catch (err) {
+    inputEl.focus();
+  }
+});
+
+document.getElementById("btnClear").addEventListener("click", () => {
+  inputEl.value = "";
+  outputEl.value = "";
+  inputEl.focus();
+});
+
+btnRephrase.addEventListener("click", () => runAI("rephrase"));
+btnReply.addEventListener("click", () => runAI("reply"));
+
+btnCopy.addEventListener("click", async () => {
+  if (!outputEl.value.trim()) return;
+  try {
+    await navigator.clipboard.writeText(outputEl.value);
+    btnCopy.textContent = "Copied!";
+    btnCopy.classList.add("copied");
+    setTimeout(() => {
+      btnCopy.textContent = "Copy Output";
+      btnCopy.classList.remove("copied");
+    }, 1500);
+  } catch (err) {
+    console.error("Copy failed:", err);
+  }
 });
 
 async function runAI(mode) {
@@ -46,6 +106,8 @@ async function runAI(mode) {
   const tone = toneEl.value;
 
   if (!key) {
+    settingsPanel.classList.add("open");
+    toggleSettingsBtn.classList.add("active");
     outputEl.value = "Please add your Gemini API key in Settings first.";
     return;
   }
@@ -58,6 +120,8 @@ async function runAI(mode) {
     ? `Rephrase the following text to be ${tone}. Keep the core meaning intact and return only the rephrased text:\n\n${text}`
     : `Write a ${tone} reply to the following client message. Return only the reply text ready to send:\n\n${text}`;
 
+  btnRephrase.disabled = true;
+  btnReply.disabled = true;
   outputEl.value = "Generating...";
 
   try {
@@ -81,5 +145,8 @@ async function runAI(mode) {
       "No response returned. Raw data: " + JSON.stringify(data);
   } catch (err) {
     outputEl.value = "Network Error: " + err.message;
+  } finally {
+    btnRephrase.disabled = false;
+    btnReply.disabled = false;
   }
 }

@@ -23,7 +23,6 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       lastText: info.selectionText,
       lastMode: mode
     });
-    // Open the side panel on the current window
     chrome.sidePanel.open({ windowId: tab.windowId }).catch((err) => {
       console.error("Could not open side panel:", err);
     });
