@@ -8,6 +8,7 @@ const keyStatusEl = document.getElementById("keyStatus");
 const btnRephrase = document.getElementById("btnRephrase");
 const btnReply = document.getElementById("btnReply");
 const btnCopy = document.getElementById("btnCopy");
+const btnPaste = document.getElementById("btnPaste");
 
 function updateKeyStatus(hasKey) {
   if (hasKey) {
@@ -24,7 +25,6 @@ toggleSettingsBtn.addEventListener("click", () => {
   toggleSettingsBtn.classList.toggle("active", isOpen);
 });
 
-// Load saved API key and any text selected before the sidebar opened
 chrome.storage.local.get(["geminiKey", "lastText", "lastMode"], (res) => {
   if (res.geminiKey) {
     apiKeyEl.value = res.geminiKey;
@@ -39,7 +39,6 @@ chrome.storage.local.get(["geminiKey", "lastText", "lastMode"], (res) => {
   }
 });
 
-// Listen for right-click selections while the sidebar is already open
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.lastText && changes.lastText.newValue) {
     chrome.storage.local.get(["lastMode"], (res) => {
@@ -67,12 +66,23 @@ document.getElementById("saveKey").addEventListener("click", () => {
   });
 });
 
-document.getElementById("btnPaste").addEventListener("click", async () => {
+btnPaste.addEventListener("click", async () => {
   try {
     const text = await navigator.clipboard.readText();
-    if (text) inputEl.value = text;
+    if (text) {
+      inputEl.value = text;
+      inputEl.focus();
+      btnPaste.textContent = "Pasted!";
+      setTimeout(() => { btnPaste.textContent = "Paste"; }, 1200);
+    }
   } catch (err) {
+    // Fallback for browsers blocking clipboard.readText()
     inputEl.focus();
+    const ok = document.execCommand("paste");
+    if (!ok) {
+      btnPaste.textContent = "Use Ctrl+V";
+      setTimeout(() => { btnPaste.textContent = "Paste"; }, 1500);
+    }
   }
 });
 

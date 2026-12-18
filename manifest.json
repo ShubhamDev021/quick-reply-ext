@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Quick Rephrase & Client Reply",
-  "version": "1.4",
+  "version": "1.5",
   "description": "Rephrase drafts or generate polished client replies in a sleek right sidebar.",
-  "permissions": ["contextMenus", "storage", "activeTab", "sidePanel"],
+  "permissions": ["contextMenus", "storage", "activeTab", "sidePanel", "clipboardRead"],
   "host_permissions": ["https://generativelanguage.googleapis.com/*"],
   "background": {
     "service_worker": "background.js"
