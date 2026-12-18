@@ -41,7 +41,7 @@ async function runAI(mode) {
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -49,8 +49,16 @@ async function runAI(mode) {
       }
     );
     const data = await res.json();
-    outputEl.value = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "No response returned.";
+
+    if (!res.ok || data.error) {
+      outputEl.value = `API Error (${res.status}): ${data.error?.message || JSON.stringify(data)}`;
+      return;
+    }
+
+    outputEl.value =
+      data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+      "No response returned. Raw data: " + JSON.stringify(data);
   } catch (err) {
-    outputEl.value = "Error: " + err.message;
+    outputEl.value = "Network Error: " + err.message;
   }
 }
